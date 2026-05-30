@@ -174,6 +174,7 @@ fn toml_string_escape(str: &str) -> String {
 			'\r' => "\\r".to_string(),
 			'\\' => "\\\\".to_string(),
 			'"' => "\\\"".to_string(),
+			'\x1b' => "\\e".to_string(),
 			ch if ch.is_ascii_graphic() || ch == ' ' => ch.to_string(),
 			ch => format!("\\U{:08X}", ch as u32),
 		})
