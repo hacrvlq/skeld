@@ -10,7 +10,7 @@ use std::{
 
 use self::{
 	lib::{self as parse_lib, MockOption, StringOption},
-	project_data::{IntoProjectDataError, ProjectDataOption},
+	project_data::ProjectDataOption,
 };
 use crate::{
 	dirs,
@@ -66,22 +66,15 @@ impl ParseContext<'_> {
 		let mut keybind = MockOption::new("keybind");
 		let mut project_data = ProjectDataOption::new("project", initial_data, self);
 
-		let relevant_manpage = "skeld(1)";
 		parse_lib::parse_table!(
 			parsed_contents => [name, keybind, project_data],
-			manpage: relevant_manpage,
+			manpage: "skeld(1)",
 		)?;
-		let project_data = project_data
+
+		project_data
 			.get_value()
 			.into_project_data()
-			.map_err(|err| match err {
-				IntoProjectDataError::MissingConfigOption(missing) => {
-					lib::diagnostics::missing_option(&parsed_contents_loc, &missing, relevant_manpage).into()
-				}
-				IntoProjectDataError::Other(err) => err,
-			})?;
-
-		Ok(project_data)
+			.map_err(|err| err.into_generic_error(&parsed_contents_loc))
 	}
 
 	// Get projects from all `<SKELD-DATA>/subdir` directories.

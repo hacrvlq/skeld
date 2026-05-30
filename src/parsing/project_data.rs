@@ -264,6 +264,16 @@ pub enum IntoProjectDataError {
 	#[from]
 	Other(crate::GenericError),
 }
+impl IntoProjectDataError {
+	pub fn into_generic_error(self, parse_loc: &parse_lib::Location) -> crate::GenericError {
+		match self {
+			IntoProjectDataError::MissingConfigOption(missing) => {
+				diagnostics::missing_option(parse_loc, &missing, "skeld-project-data(5)").into()
+			}
+			IntoProjectDataError::Other(err) => err,
+		}
+	}
+}
 
 #[derive(Clone, Debug)]
 struct VirtualFSOption {
