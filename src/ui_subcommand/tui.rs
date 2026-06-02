@@ -276,9 +276,9 @@ impl UIState<'_, '_, '_> {
 
 		let mut pressed_keys_iter = self.acc_pressed_keys.iter().rev();
 		key_seq.0.iter().rev().all(|key| {
-			pressed_keys_iter
-				.next()
-				.is_some_and(|pressed_key| normalize_keypress(*pressed_key) == normalize_keypress(*key))
+			pressed_keys_iter.next().is_some_and(|pressed_key| {
+				normalize_keypress(*pressed_key) == normalize_keypress(*key)
+			})
 		})
 	}
 
@@ -299,7 +299,8 @@ impl UIState<'_, '_, '_> {
 			.prev_mouse_press
 			.as_ref()
 			.is_some_and(|(prev_button, prev_time)| {
-				prev_button == &pressed_button && (now - *prev_time).as_millis() < DOUBLE_CLICK_TIME_MS
+				prev_button == &pressed_button
+					&& (now - *prev_time).as_millis() < DOUBLE_CLICK_TIME_MS
 			}) {
 			self.prev_mouse_press = None;
 
@@ -332,8 +333,7 @@ impl UIState<'_, '_, '_> {
 }
 impl TuiData {
 	fn buttons(&self) -> impl Iterator<Item = &ProjectButton> {
-		self
-			.sections
+		self.sections
 			.iter()
 			.flat_map(|section| section.buttons.iter())
 	}
@@ -390,8 +390,9 @@ mod renderer {
 			current_line += 1;
 
 			for button in &section.buttons {
-				let left_padding =
-					(rendering.terminal_size.0 as u32).saturating_sub(tui_data.project_button_width) / 2;
+				let left_padding = (rendering.terminal_size.0 as u32)
+					.saturating_sub(tui_data.project_button_width)
+					/ 2;
 				let trimmed_button_width = tui_data
 					.project_button_width
 					.min(rendering.terminal_size.0 as u32);
@@ -482,7 +483,8 @@ mod renderer {
 		let keybind_box = format!(
 			"{}{}{}",
 			" ".repeat(left_keybind_padding),
-			keybind[..keybind.len() - (-right_keybind_padding).max(0) as usize].with(colorscheme.keybind),
+			keybind[..keybind.len() - (-right_keybind_padding).max(0) as usize]
+				.with(colorscheme.keybind),
 			" ".repeat(right_keybind_padding.max(0) as usize),
 		);
 

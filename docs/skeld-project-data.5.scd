@@ -43,14 +43,14 @@ Refer to *skeld*(1) or *skeld-config*(5) on where these options are used.
 *whitelist-dev*
 	Array of Strings.
 
-	List of paths to whitelist with read-write access and allowing device access.
-	Must be used to whitelist devices files.
+	List of paths to whitelist with read-write access and allowing device
+	access. Must be used to whitelist devices files.
 
 *whitelist-ln*
 	Array of Strings.
 
-	List of symlinks to copy into the sandbox. Note that this does _not_ whitelist
-	the target of the symlink.
+	List of symlinks to copy into the sandbox. Note that this does _not_
+	whitelist the target of the symlink.
 
 *add-tmpfs*
 	Array of Strings.
@@ -76,8 +76,8 @@ Refer to *skeld*(1) or *skeld-config*(5) on where these options are used.
 	Merge the config options from the specified files.
 
 	Options that can be merged (such as whitelists) will be merged. If an
-	unmergeable option is defined more than once, an error will be raised, unless
-	one of the definitions has a higher priority (see *PRIORITY SYSTEM*).
+	unmergeable option is defined more than once, an error will be raised,
+	unless one of the definitions has a higher priority (see *PRIORITY SYSTEM*).
 
 	Absolute paths are taken as-is, whereas relative paths are searched in the
 	following locations:
@@ -89,22 +89,22 @@ Refer to *skeld*(1) or *skeld-config*(5) on where these options are used.
 *editor*
 	Table.
 
-	Specifies the editor/IDE used to open the project. Must contain the following
-	fields:
+	Specifies the editor/IDE used to open the project. Must contain the
+	following fields:
 
 	- *cmd*: An array containing the program and its arguments.
 
-		In addition to standard string interpolation, *$(FILE)* can also be used. If
-		an initial file exists, *$(FILE)* is replaced with its path. Otherwise, any
-		argument containing *$(FILE)* is removed. Alternatively, use
-		*(FILE:*_FALLBACK_*)* to replace with _FALLBACK_ when no initial file is
-		provided.
+		In addition to standard string interpolation, *$(FILE)* can also be
+		used. If an initial file exists, *$(FILE)* is replaced with its path.
+		Otherwise, any argument containing *$(FILE)* is removed. Alternatively,
+		use *(FILE:*_FALLBACK_*)* to replace with _FALLBACK_ when no initial
+		file is provided.
 
 	- *detach*: Whether to detach the program from the controlling terminal.
 
 		If false, the editor takes over the terminal currently running skeld. If
-		true, the editor is detached and skeld terminates afterwards. This should
-		typically be true for GUI editors and false for TUI editors.
+		true, the editor is detached and skeld terminates afterwards. This
+		should typically be true for GUI editors and false for TUI editors.
 
 *defaults*
 	Table.

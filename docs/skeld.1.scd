@@ -20,8 +20,8 @@ skeld - a TUI tool for opening projects inside a restricted sandbox
 	Launch the TUI.
 
 *add* [*--name* _name_] _path_
-	Add a project file for the project at _path_. Optionally, *--name* can be used
-	to override the project name, which would otherwise be derived from the
+	Add a project file for the project at _path_. Optionally, *--name* can be
+	used to override the project name, which would otherwise be derived from the
 	filename.
 
 # DESCRIPTION
@@ -53,18 +53,19 @@ following fields are supported:
 *keybind*
 	String.
 
-	Specifies a keybinding that can be used to open the project in the TUI. If not
-	provided, an unused number will be used as the keybinding.
+	Specifies a keybinding that can be used to open the project in the TUI. If
+	not provided, an unused number will be used as the keybinding.
 
-	Note that unlike keybindings defined in the user-wide configuration, key codes
-	(such as "<CR>") are _not_ supported here.
+	Note that unlike keybindings defined in the user-wide configuration, key
+	codes (such as "<CR>") are _not_ supported here.
 
 *project*
 	Table.
 
 	The project data. Refer to *skeld-project-data*(5) for the available fields.
 
-	Note that this will be merged with the user-wide data (see *skeld-config*(5)).
+	Note that this will be merged with the user-wide data (see
+	*skeld-config*(5)).
 
 Bookmarks are also supported. They use the same file format, but must be placed
 into the _bookmarks/_ directory instead of the _projects/_ directory.

@@ -204,14 +204,12 @@ fn launch_editor(file: impl AsRef<Path>) -> ModResult<()> {
 			.trim()
 			.strip_prefix("sh: line 1: ")
 			.unwrap_or(&editor_stderr);
-		return Err(
-			format!(
-				"Failed to execute the editor command `{}`:\n  {}",
-				editor_cmd.to_string_lossy(),
-				trimmed_stderr.replace('\n', "\n  "),
-			)
-			.into(),
-		);
+		return Err(format!(
+			"Failed to execute the editor command `{}`:\n  {}",
+			editor_cmd.to_string_lossy(),
+			trimmed_stderr.replace('\n', "\n  "),
+		)
+		.into());
 	}
 
 	Ok(())

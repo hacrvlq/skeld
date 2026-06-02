@@ -114,16 +114,14 @@ fn resolve_envvar_expr(
 	let fallback_value = first_colon.map(|pos| &expr[pos + 1..]);
 
 	if let Some(placeholder) = find_next_placeholder_poi(env_var_name) {
-		return Err(
-			CanonicalizationError {
-				labels: vec![CanonicalizationLabel::primary_with_span(
-					placeholder.0,
-					"placeholders are not allowed here",
-				)],
-				..CanonicalizationError::main_message("invalid environment variable expression")
-			}
-			.into(),
-		);
+		return Err(CanonicalizationError {
+			labels: vec![CanonicalizationLabel::primary_with_span(
+				placeholder.0,
+				"placeholders are not allowed here",
+			)],
+			..CanonicalizationError::main_message("invalid environment variable expression")
+		}
+		.into());
 	}
 
 	match env::var(env_var_name) {
@@ -132,26 +130,22 @@ fn resolve_envvar_expr(
 			raw_resolve_placeholders(fallback_value, var_resolver)
 				.map_err(|err| err.shift(env_var_name.len() + 1))
 		}
-		Err(env::VarError::NotPresent) => Err(
-			CanonicalizationError {
-				labels: vec![CanonicalizationLabel::primary_with_span(
-					0..env_var_name.len(),
-					"",
-				)],
-				..CanonicalizationError::main_message("environment variable not found")
-			}
-			.into(),
-		),
-		Err(env::VarError::NotUnicode(raw)) => Err(
-			CanonicalizationError {
-				labels: vec![CanonicalizationLabel::primary_with_span(
-					0..env_var_name.len(),
-					format!("raw value: `{}`", raw.to_string_lossy()),
-				)],
-				..CanonicalizationError::main_message("environment variable was not valid UTF-8")
-			}
-			.into(),
-		),
+		Err(env::VarError::NotPresent) => Err(CanonicalizationError {
+			labels: vec![CanonicalizationLabel::primary_with_span(
+				0..env_var_name.len(),
+				"",
+			)],
+			..CanonicalizationError::main_message("environment variable not found")
+		}
+		.into()),
+		Err(env::VarError::NotUnicode(raw)) => Err(CanonicalizationError {
+			labels: vec![CanonicalizationLabel::primary_with_span(
+				0..env_var_name.len(),
+				format!("raw value: `{}`", raw.to_string_lossy()),
+			)],
+			..CanonicalizationError::main_message("environment variable was not valid UTF-8")
+		}
+		.into()),
 	}
 }
 
@@ -247,19 +241,22 @@ fn resolve_standard_variables(
 		let dirname = varname.to_lowercase();
 		let resolved_expr_path =
 			resolve_fn().map_err(|err| handle_dirs_err(err, 0..var_name.len(), Some(&dirname)))?;
-		let resolved_expr_str = resolved_expr_path
-			.to_str()
-			.ok_or_else(|| CanonicalizationError {
-				labels: vec![CanonicalizationLabel::primary_with_span(
-					0..var_name.len(),
-					"required from here",
-				)],
-				notes: vec![format!(
-					"the {dirname} directory path contains invalid UTF-8: `{}`",
-					resolved_expr_path.display(),
-				)],
-				..CanonicalizationError::main_message(format!("invalid {dirname} directory path"))
-			})?;
+		let resolved_expr_str =
+			resolved_expr_path
+				.to_str()
+				.ok_or_else(|| CanonicalizationError {
+					labels: vec![CanonicalizationLabel::primary_with_span(
+						0..var_name.len(),
+						"required from here",
+					)],
+					notes: vec![format!(
+						"the {dirname} directory path contains invalid UTF-8: `{}`",
+						resolved_expr_path.display(),
+					)],
+					..CanonicalizationError::main_message(format!(
+						"invalid {dirname} directory path"
+					))
+				})?;
 		return Ok(Some(resolved_expr_str.to_string()));
 	}
 
@@ -369,7 +366,10 @@ fn find_toplevel_placeholders(str: &str) -> Result<Vec<Placeholder>, Canonicaliz
 				if matching_opening_bracket.1 != ty {
 					return Err(CanonicalizationError {
 						labels: vec![
-							CanonicalizationLabel::primary_with_span(idx..idx + 1, "wrong closing bracket type"),
+							CanonicalizationLabel::primary_with_span(
+								idx..idx + 1,
+								"wrong closing bracket type",
+							),
 							CanonicalizationLabel::secondary_with_span(
 								matching_opening_bracket.0..matching_opening_bracket.0 + 2,
 								"supposed opening bracket",

@@ -6,8 +6,8 @@ use std::{
 use super::{
 	ModResult, ParseContext,
 	lib::{
-		self as parse_lib, ArrayOption, BoolOption, PathBufOption, StringOption, TomlKey, TomlTable,
-		TomlValue, diagnostics,
+		self as parse_lib, ArrayOption, BoolOption, PathBufOption, StringOption, TomlKey,
+		TomlTable, TomlValue, diagnostics,
 	},
 	string_interpolation,
 };
@@ -60,8 +60,7 @@ impl parse_lib::ConfigOption for ProjectDataOption<'_, '_> {
 		for (name, priority) in priorities {
 			if let Some((_, prioritised_table)) = table.remove_entry(name) {
 				let prioritised_table = prioritised_table.into_table()?;
-				self
-					.value
+				self.value
 					.parse_table(prioritised_table, priority, self.ctx)?;
 			}
 		}
@@ -196,7 +195,9 @@ impl RawProjectData {
 		let skeld_data_dirs =
 			crate::dirs::get_skeld_data_dirs().map_err(|err| CanonicalizationError {
 				notes: vec![err.to_string()],
-				..CanonicalizationError::main_message("could not determine the skeld data directories")
+				..CanonicalizationError::main_message(
+					"could not determine the skeld data directories",
+				)
 			})?;
 		for data_root_dir in skeld_data_dirs {
 			let include_root_dir = data_root_dir.join("include");
@@ -325,9 +326,9 @@ impl parse_lib::ConfigOption for VirtualFSOption {
 					inner_path,
 					invalid_child,
 				}) => {
-					let inner_path_label = inner_path
-						.get_primary_label()
-						.with_message("subpaths of symlink/tmpfs whitelists must not be whitelisted");
+					let inner_path_label = inner_path.get_primary_label().with_message(
+						"subpaths of symlink/tmpfs whitelists must not be whitelisted",
+					);
 					let child_label = invalid_child
 						.get_secondary_label()
 						.with_message("but here a subpath is whitelisted");
@@ -397,10 +398,12 @@ impl EditorCommandOption {
 		let max_prio_values = self.parsed_values.get_maximums_by_key(|(_, _, prio)| *prio);
 
 		if max_prio_values.len() >= 2 {
-			return Err(
-				diagnostics::multiple_definitions(&max_prio_values[0].1, &max_prio_values[1].1, "editor")
-					.into(),
-			);
+			return Err(diagnostics::multiple_definitions(
+				&max_prio_values[0].1,
+				&max_prio_values[1].1,
+				"editor",
+			)
+			.into());
 		}
 
 		let max_prio_value = max_prio_values.into_iter().next();

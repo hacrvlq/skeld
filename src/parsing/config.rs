@@ -257,28 +257,24 @@ fn parse_key_action(value: TomlValue) -> ModResult<tui::KeyAction> {
 			"choose" => Ok(tui::KeyAction::Choose),
 			"quit" => Ok(tui::KeyAction::Quit),
 			"nop" => Ok(tui::KeyAction::Nop),
-			_ => Err(
-				Diagnostic::new(parse_lib::Severity::Error)
-					.with_message("unknown action")
-					.with_label(value.loc().get_primary_label())
-					.into(),
-			),
+			_ => Err(Diagnostic::new(parse_lib::Severity::Error)
+				.with_message("unknown action")
+				.with_label(value.loc().get_primary_label())
+				.into()),
 		}
 	} else if value.is_table() {
 		let table = value.into_table().unwrap();
 		let command = parse_action_command(table)?;
 		Ok(tui::KeyAction::LaunchProgram(command))
 	} else {
-		Err(
-			diagnostics::wrong_type(
-				&value,
-				&[
-					parse_lib::TomlInnerValue::String(Default::default()),
-					parse_lib::TomlInnerValue::Array(Default::default()),
-				],
-			)
-			.into(),
+		Err(diagnostics::wrong_type(
+			&value,
+			&[
+				parse_lib::TomlInnerValue::String(Default::default()),
+				parse_lib::TomlInnerValue::Array(Default::default()),
+			],
 		)
+		.into())
 	}
 }
 fn parse_action_command(table: TomlTable) -> ModResult<Command> {
@@ -393,16 +389,14 @@ fn parse_tui_color(value: TomlValue) -> ModResult<tui::Color> {
 		})?;
 		Ok(tui::Color::AnsiValue(ansi_val))
 	} else {
-		Err(
-			diagnostics::wrong_type(
-				&value,
-				&[
-					parse_lib::TomlInnerValue::String(Default::default()),
-					parse_lib::TomlInnerValue::Integer(Default::default()),
-				],
-			)
-			.into(),
+		Err(diagnostics::wrong_type(
+			&value,
+			&[
+				parse_lib::TomlInnerValue::String(Default::default()),
+				parse_lib::TomlInnerValue::Integer(Default::default()),
+			],
 		)
+		.into())
 	}
 }
 fn parse_hex_color(str: &str) -> Option<tui::Color> {

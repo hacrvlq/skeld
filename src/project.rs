@@ -39,9 +39,11 @@ impl ProjectData {
 		if let Some(project_dir) = &self.command.working_dir {
 			// NOTE: If the user gives the project directory higher permsission or
 			// tmpfs/symlinks it, `add_path` returns an error, which should be ignored
-			_ = sandbox_params
-				.fs_tree
-				.add_path(project_dir, sandbox::VirtualFSEntryType::ReadWrite, ());
+			_ = sandbox_params.fs_tree.add_path(
+				project_dir,
+				sandbox::VirtualFSEntryType::ReadWrite,
+				(),
+			);
 		}
 		sandbox::run_sandboxed(self.command, &sandbox_params)
 	}

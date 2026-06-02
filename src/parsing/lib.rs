@@ -161,9 +161,11 @@ impl<'a> TomlValue<'a> {
 		let file = self.loc().file;
 
 		let TomlInnerValue::Array(array) = self.value else {
-			return Err(
-				diagnostics::wrong_type(&self, &[TomlInnerValue::Array(Default::default())]).into(),
-			);
+			return Err(diagnostics::wrong_type(
+				&self,
+				&[TomlInnerValue::Array(Default::default())],
+			)
+			.into());
 		};
 
 		let array = array
@@ -175,9 +177,11 @@ impl<'a> TomlValue<'a> {
 	}
 	pub fn into_table(self) -> ModResult<TomlTable<'a>> {
 		let TomlInnerValue::Table(table) = self.value else {
-			return Err(
-				diagnostics::wrong_type(&self, &[TomlInnerValue::Table(Default::default())]).into(),
-			);
+			return Err(diagnostics::wrong_type(
+				&self,
+				&[TomlInnerValue::Table(Default::default())],
+			)
+			.into());
 		};
 		Ok(TomlTable {
 			table,
@@ -259,10 +263,12 @@ impl<'a, T> BaseOption<'a, T> {
 		let max_prio_values = self.parsed_values.get_maximums_by_key(|(_, _, prio)| *prio);
 
 		if max_prio_values.len() >= 2 {
-			return Err(
-				diagnostics::multiple_definitions(&max_prio_values[0].1, &max_prio_values[1].1, &self.name)
-					.into(),
-			);
+			return Err(diagnostics::multiple_definitions(
+				&max_prio_values[0].1,
+				&max_prio_values[1].1,
+				&self.name,
+			)
+			.into());
 		}
 
 		let max_prio_value = max_prio_values.into_iter().next();
@@ -346,14 +352,12 @@ impl<'a> IntegerOption<'a> {
 			};
 
 			if !valid_range.contains(&value) {
-				return Err(
-					Diagnostic::new(Severity::Error)
-						.with_message("number is out of range")
-						.with_label(raw_value.loc().get_primary_label().with_message(format!(
-							"must be within the range {lower_bound} <= _ <= {upper_bound}"
-						)))
-						.into(),
-				);
+				return Err(Diagnostic::new(Severity::Error)
+					.with_message("number is out of range")
+					.with_label(raw_value.loc().get_primary_label().with_message(format!(
+						"must be within the range {lower_bound} <= _ <= {upper_bound}"
+					)))
+					.into());
 			}
 
 			Ok(value)
@@ -586,7 +590,10 @@ pub(crate) use parse_table;
 pub mod diagnostics {
 	use super::*;
 
-	pub fn failed_canonicalization(value_loc: &Location, err: &CanonicalizationError) -> Diagnostic {
+	pub fn failed_canonicalization(
+		value_loc: &Location,
+		err: &CanonicalizationError,
+	) -> Diagnostic {
 		let resolve_relative_span = |relative_span: &Range<usize>| {
 			let mut loc = value_loc.clone();
 

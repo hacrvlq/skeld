@@ -54,7 +54,9 @@ pub fn run(parse_ctx: &mut ParseContext, global_config: GlobalConfig) -> Generic
 
 	tui::run(&tui_data, global_config.global_project_data, parse_ctx).map_err(|err| match err {
 		UiError::NoTty => "The skeld ui can only be used in a tty.".into(),
-		UiError::IoError(err) => format!("An IO error occurred while rendering the tui: {err}").into(),
+		UiError::IoError(err) => {
+			format!("An IO error occurred while rendering the tui: {err}").into()
+		}
 		UiError::Other(err) => err,
 	})
 }

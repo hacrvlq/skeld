@@ -81,8 +81,9 @@ impl SandboxParameters {
 			let bpf_program_fd = pipe_reader.into_raw_fd();
 
 			for instr in bpf_program {
-				let instr_bytes =
-					unsafe { std::slice::from_raw_parts((&raw const instr).cast(), size_of_val(&instr)) };
+				let instr_bytes = unsafe {
+					std::slice::from_raw_parts((&raw const instr).cast(), size_of_val(&instr))
+				};
 				pipe_writer.write_all(instr_bytes).unwrap();
 			}
 			drop(pipe_writer);
@@ -134,9 +135,9 @@ fn get_virtual_fs_args_rec(
 			VirtualFSEntryType::ReadWrite => &["--bind-try".into(), path_str.clone(), path_str],
 			VirtualFSEntryType::ReadOnly => &["--ro-bind-try".into(), path_str.clone(), path_str],
 			VirtualFSEntryType::Symlink => {
-				let target_path = path_prefix
-					.read_link()
-					.map_err(|err| format!("Failed to read symlink `{}`: {err}", path_prefix.display()))?;
+				let target_path = path_prefix.read_link().map_err(|err| {
+					format!("Failed to read symlink `{}`: {err}", path_prefix.display())
+				})?;
 				&["--symlink".into(), target_path.into(), path_str]
 			}
 			VirtualFSEntryType::Tmpfs => &["--tmpfs".into(), path_str],
@@ -306,8 +307,7 @@ impl<U: Clone> VirtualFSTree<U> {
 		}
 	}
 	fn should_be_leaf(&self) -> bool {
-		self
-			.entry
+		self.entry
 			.as_ref()
 			.is_some_and(|(ty, _)| ty.should_be_leaf())
 	}

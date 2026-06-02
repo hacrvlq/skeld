@@ -161,35 +161,31 @@ impl ParseContext<'_> {
 					.to_string();
 
 				if !name.is_ascii() {
-					return Err(
-						format!(
-							concat!(
-								"Cannot use the filename of `{}` as project name,\n",
-								"because it contains a non-ASCII characters.\n",
-								"  NOTE: use the config option 'name' to manually specify a name\n",
-								"  (refer to {relevant_manpage} for more information)",
-							),
-							path.display(),
-							relevant_manpage = relevant_manpage,
-						)
-						.into(),
-					);
+					return Err(format!(
+						concat!(
+							"Cannot use the filename of `{}` as project name,\n",
+							"because it contains a non-ASCII characters.\n",
+							"  NOTE: use the config option 'name' to manually specify a name\n",
+							"  (refer to {relevant_manpage} for more information)",
+						),
+						path.display(),
+						relevant_manpage = relevant_manpage,
+					)
+					.into());
 				}
 
 				if name.chars().any(|ch| ch.is_ascii_control()) {
-					return Err(
-						format!(
-							concat!(
-								"Cannot use the filename of `{}` as project name,\n",
-								"because it contains ASCII control characters.\n",
-								"  NOTE: use the config option 'name' to manually specify a name\n",
-								"  (refer to {relevant_manpage} for more information)",
-							),
-							path.display(),
-							relevant_manpage = relevant_manpage,
-						)
-						.into(),
-					);
+					return Err(format!(
+						concat!(
+							"Cannot use the filename of `{}` as project name,\n",
+							"because it contains ASCII control characters.\n",
+							"  NOTE: use the config option 'name' to manually specify a name\n",
+							"  (refer to {relevant_manpage} for more information)",
+						),
+						path.display(),
+						relevant_manpage = relevant_manpage,
+					)
+					.into());
 				}
 
 				name
@@ -212,7 +208,9 @@ fn get_toml_files_from_dir(dir: impl AsRef<Path>) -> ModResult<Vec<PathBuf>> {
 		Err(err) => match err.kind() {
 			io::ErrorKind::NotFound => return Ok(Vec::new()),
 			_ => {
-				return Err(format!("Failed to traverse directory `{}`:\n  {err}", dir.display()).into());
+				return Err(
+					format!("Failed to traverse directory `{}`:\n  {err}", dir.display()).into(),
+				);
 			}
 		},
 	};

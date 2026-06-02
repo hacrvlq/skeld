@@ -56,8 +56,8 @@ supported:
 *keybinds*
 	Array of Tables.
 
-	An array of keybindings, where each keybinding is defined as a table with the
-	following fields:
+	An array of keybindings, where each keybinding is defined as a table with
+	the following fields:
 
 	*keys*
 		A string defining the key sequence (in Vim-like format).
