@@ -61,12 +61,8 @@ pub fn run_sandboxed(
         error_string
     })?;
 
-    if command.detach {
-        Ok(ExitCode::SUCCESS)
-    } else {
-        let sandbox_status = bwrap_process.wait().unwrap();
-        Ok(command::forward_child_exit_status(sandbox_status))
-    }
+    let sandbox_status = bwrap_process.wait().unwrap();
+    Ok(command::forward_child_exit_status(sandbox_status))
 }
 
 impl SandboxParameters {

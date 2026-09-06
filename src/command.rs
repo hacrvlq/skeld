@@ -39,12 +39,8 @@ impl Command {
             .spawn()
             .map_err(|err| format!("Failed to execute command `{}`: {err}", self.program))?;
 
-        if self.detach {
-            Ok(ExitCode::SUCCESS)
-        } else {
-            let child_status = child.wait().unwrap();
-            Ok(forward_child_exit_status(child_status))
-        }
+        let child_status = child.wait().unwrap();
+        Ok(forward_child_exit_status(child_status))
     }
 }
 
