@@ -37,7 +37,7 @@ impl Command {
 
         let mut child = cmd
             .spawn()
-            .map_err(|err| format!("Failed to execute command `{}`: {err}", &self.program))?;
+            .map_err(|err| format!("Failed to execute command `{}`: {err}", self.program))?;
 
         if self.detach {
             Ok(ExitCode::SUCCESS)
