@@ -11,17 +11,17 @@ pub struct ProjectFileData {
     pub name: String,
     // If `keybind` is `None`, an automatically determined keybinding will be used.
     pub keybind: Option<String>,
-    pub project_data_file: ProjectDataFile,
+    pub project_data_file: PathBuf,
 }
-#[derive(Clone, Debug)]
-pub struct ProjectDataFile(pub PathBuf);
-impl ProjectDataFile {
-    pub fn load(
+impl ProjectFileData {
+    pub fn open_project(
         self,
         initial_data: RawProjectData,
         ctx: &mut ParseContext,
-    ) -> crate::GenericResult<ProjectData> {
-        ctx.parse_project_file(self.0, initial_data)
+    ) -> crate::GenericResult<ExitCode> {
+        let project_data = ctx.parse_project_file(self.project_data_file, initial_data)?;
+        let exit_code = project_data.open()?;
+        Ok(exit_code)
     }
 }
 
@@ -31,7 +31,7 @@ pub struct ProjectData {
     pub sandbox_params: Option<SandboxParameters>,
 }
 impl ProjectData {
-    pub fn open(self) -> Result<ExitCode, Box<dyn Error>> {
+    fn open(self) -> Result<ExitCode, Box<dyn Error>> {
         let Some(mut sandbox_params) = self.sandbox_params else {
             return self.command.run();
         };

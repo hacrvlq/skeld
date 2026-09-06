@@ -33,13 +33,13 @@ pub fn run(
         .into_iter()
         .map(|(heading, projects)| {
             let buttons = projects.into_iter().map(|project| ProjectButton {
-                keybind: project.keybind.unwrap_or_else(|| {
+                keybind: project.keybind.clone().unwrap_or_else(|| {
                     let first_unused_num = (1..).find(|i| !numeric_keybinds.contains(i)).unwrap();
                     numeric_keybinds.insert(first_unused_num);
                     first_unused_num.to_string()
                 }),
-                project_name: project.name,
-                project: project.project_data_file,
+                project_name: project.name.clone(),
+                project,
             });
 
             let (mut buttons_numerical, mut buttons_rest): (Vec<_>, Vec<_>) =

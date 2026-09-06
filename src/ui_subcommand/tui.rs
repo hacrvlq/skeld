@@ -16,7 +16,7 @@ use crossterm::{
 use crate::{
     GenericError, command,
     parsing::{ParseContext, RawProjectData},
-    project::ProjectDataFile,
+    project::ProjectFileData,
 };
 
 pub use crossterm::event::{KeyCode, KeyModifiers};
@@ -65,7 +65,7 @@ pub(super) struct ProjectsSection {
 pub(super) struct ProjectButton {
     pub(super) keybind: String,
     pub(super) project_name: String,
-    pub(super) project: ProjectDataFile,
+    pub(super) project: ProjectFileData,
 }
 
 #[derive(derive_more::From, Debug)]
@@ -330,16 +330,15 @@ impl UIState<'_, '_, '_> {
         }
     }
 
-    fn handle_selected_project(&mut self, project: ProjectDataFile) -> Result<ExitCode, UiError> {
+    fn handle_selected_project(&mut self, project: ProjectFileData) -> Result<ExitCode, UiError> {
         // NOTE: Since the TUI exits after a project is selected,
         // `self.global_project_data` will always contain something.
         let global_project_data = self.global_project_data.take().unwrap();
-        let project_data = project.load(global_project_data, self.parse_ctx)?;
 
         restore_terminal();
-        let result = project_data.open();
+        let exit_code = project.open_project(global_project_data, self.parse_ctx)?;
 
-        result.map_err(|err| GenericError::from(err).into())
+        Ok(exit_code)
     }
 }
 impl TuiData {

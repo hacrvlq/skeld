@@ -14,7 +14,7 @@ use self::{
 };
 use crate::{
     dirs,
-    project::{ProjectData, ProjectDataFile, ProjectFileData},
+    project::{ProjectData, ProjectFileData},
 };
 
 pub use self::{
@@ -195,7 +195,7 @@ impl ParseContext<'_> {
         Ok(ProjectFileData {
             name: project_name,
             keybind: keybind.get_value()?,
-            project_data_file: ProjectDataFile(path.to_path_buf()),
+            project_data_file: path.to_path_buf(),
         })
     }
 }
