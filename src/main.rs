@@ -72,7 +72,9 @@ fn try_main(file_database: &mut parsing::FileDatabase) -> GenericResult<ExitCode
     let config = parse_ctx.get_global_config(args.config_file_path)?;
 
     match args.subcommand {
-        CliSubcommands::Ui => ui_subcommand::run(&mut parse_ctx, config),
+        CliSubcommands::Ui => {
+            ui_subcommand::run(config.ui, config.global_project_data, &mut parse_ctx)
+        }
         CliSubcommands::Add(args) => {
             add_subcommand::run(args)?;
             Ok(ExitCode::SUCCESS)

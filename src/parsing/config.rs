@@ -9,13 +9,13 @@ use super::{
     project_data::{self, ProjectDataOption},
     string_interpolation,
 };
-use crate::{command::Command, ui_subcommand::tui};
+use crate::{
+    command::Command,
+    ui_subcommand::{UiConfig, tui},
+};
 
 pub struct GlobalConfig {
-    pub banner: String,
-    pub project_button_width: u32,
-    pub colorscheme: tui::Colorscheme,
-    pub keybinds: Vec<tui::Keybind>,
+    pub ui: UiConfig,
     pub global_project_data: project_data::RawProjectData,
 }
 
@@ -40,35 +40,37 @@ const DEFAULT_COLORSCHEME: tui::Colorscheme = tui::Colorscheme {
 pub fn default_config() -> GlobalConfig {
     use tui::{KeyAction, KeyCode, KeyModifiers, Keybind};
     GlobalConfig {
-        banner: DEFAULT_BANNER.to_string(),
-        project_button_width: 40,
-        colorscheme: DEFAULT_COLORSCHEME,
-        keybinds: vec![
-            Keybind {
-                keys: vec![(KeyCode::Char('c'), KeyModifiers::CONTROL)].into(),
-                action: KeyAction::Quit,
-            },
-            Keybind {
-                keys: vec![(KeyCode::Enter, KeyModifiers::NONE)].into(),
-                action: KeyAction::Choose,
-            },
-            Keybind {
-                keys: vec![(KeyCode::Char('j'), KeyModifiers::NONE)].into(),
-                action: KeyAction::MoveDown,
-            },
-            Keybind {
-                keys: vec![(KeyCode::Down, KeyModifiers::NONE)].into(),
-                action: KeyAction::MoveDown,
-            },
-            Keybind {
-                keys: vec![(KeyCode::Char('k'), KeyModifiers::NONE)].into(),
-                action: KeyAction::MoveUp,
-            },
-            Keybind {
-                keys: vec![(KeyCode::Up, KeyModifiers::NONE)].into(),
-                action: KeyAction::MoveUp,
-            },
-        ],
+        ui: UiConfig {
+            banner: DEFAULT_BANNER.to_string(),
+            project_button_width: 40,
+            colorscheme: DEFAULT_COLORSCHEME,
+            keybinds: vec![
+                Keybind {
+                    keys: vec![(KeyCode::Char('c'), KeyModifiers::CONTROL)].into(),
+                    action: KeyAction::Quit,
+                },
+                Keybind {
+                    keys: vec![(KeyCode::Enter, KeyModifiers::NONE)].into(),
+                    action: KeyAction::Choose,
+                },
+                Keybind {
+                    keys: vec![(KeyCode::Char('j'), KeyModifiers::NONE)].into(),
+                    action: KeyAction::MoveDown,
+                },
+                Keybind {
+                    keys: vec![(KeyCode::Down, KeyModifiers::NONE)].into(),
+                    action: KeyAction::MoveDown,
+                },
+                Keybind {
+                    keys: vec![(KeyCode::Char('k'), KeyModifiers::NONE)].into(),
+                    action: KeyAction::MoveUp,
+                },
+                Keybind {
+                    keys: vec![(KeyCode::Up, KeyModifiers::NONE)].into(),
+                    action: KeyAction::MoveUp,
+                },
+            ],
+        },
         global_project_data: project_data::RawProjectData::empty(),
     }
 }
@@ -103,19 +105,19 @@ pub fn parse_config_file(
     let mut config = default_config();
     config.global_project_data = global_project_data.get_value();
     if let Some(colorscheme) = colorscheme.get_value()? {
-        config.colorscheme = colorscheme;
+        config.ui.colorscheme = colorscheme;
     }
     if let Some(banner) = banner.get_value()? {
-        config.banner = banner;
+        config.ui.banner = banner;
     }
     if let Some(button_width) = project_button_width.get_value()? {
-        config.project_button_width = button_width.try_into().unwrap();
+        config.ui.project_button_width = button_width.try_into().unwrap();
     }
     if disable_default_keybinds.get_value()? == Some(true) {
-        config.keybinds.clear();
+        config.ui.keybinds.clear();
     }
     if let Some(keybinds) = keybinds.get_value() {
-        config.keybinds.extend(keybinds);
+        config.ui.keybinds.extend(keybinds);
     }
 
     Ok(config)

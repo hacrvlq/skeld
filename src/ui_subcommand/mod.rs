@@ -5,10 +5,22 @@ use std::{collections::HashSet, process::ExitCode};
 use self::tui::{ProjectButton, ProjectsSection, TuiData, UiError};
 use crate::{
     GenericResult,
-    parsing::{GlobalConfig, ParseContext},
+    parsing::{ParseContext, RawProjectData},
 };
 
-pub fn run(parse_ctx: &mut ParseContext, global_config: GlobalConfig) -> GenericResult<ExitCode> {
+#[derive(Clone, Debug)]
+pub struct UiConfig {
+    pub banner: String,
+    pub project_button_width: u32,
+    pub colorscheme: tui::Colorscheme,
+    pub keybinds: Vec<tui::Keybind>,
+}
+
+pub fn run(
+    ui_config: UiConfig,
+    global_project_data: RawProjectData,
+    parse_ctx: &mut ParseContext,
+) -> GenericResult<ExitCode> {
     let bookmarks = parse_ctx.get_bookmarks()?;
     let projects = parse_ctx.get_projects()?;
 
@@ -45,14 +57,14 @@ pub fn run(parse_ctx: &mut ParseContext, global_config: GlobalConfig) -> Generic
         .filter(|section| !section.buttons.is_empty());
 
     let tui_data = TuiData {
-        keybinds: global_config.keybinds,
-        colorscheme: global_config.colorscheme,
-        banner: global_config.banner.clone(),
+        keybinds: ui_config.keybinds,
+        colorscheme: ui_config.colorscheme,
+        banner: ui_config.banner.clone(),
         sections: projects_sections.collect(),
-        project_button_width: global_config.project_button_width,
+        project_button_width: ui_config.project_button_width,
     };
 
-    tui::run(&tui_data, global_config.global_project_data, parse_ctx).map_err(|err| match err {
+    tui::run(&tui_data, global_project_data, parse_ctx).map_err(|err| match err {
         UiError::NoTty => "The skeld ui can only be used in a tty.".into(),
         UiError::IoError(err) => {
             format!("An IO error occurred while rendering the tui: {err}").into()
