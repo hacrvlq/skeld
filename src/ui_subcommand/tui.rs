@@ -2,6 +2,7 @@ use std::{
     io::{self, Write as _},
     panic,
     process::ExitCode,
+    sync::atomic::{AtomicBool, Ordering as AtomicOrdering},
     time,
 };
 
@@ -83,6 +84,7 @@ pub(super) fn run(
     }
 
     setup_terminal().inspect_err(|_| restore_terminal())?;
+
     // Restore the terminal before a panic is displayed.
     let default_panic_hook = panic::take_hook();
     panic::set_hook(Box::new(move |info| {
@@ -91,14 +93,15 @@ pub(super) fn run(
     }));
 
     let result = protected_run(tui_data, global_project_data, parse_ctx);
-
     restore_terminal();
+
     // Revert to the default panic hook.
     let _ = panic::take_hook();
 
     result
 }
 
+static TUI_IN_RAW_MODE: AtomicBool = AtomicBool::new(false);
 fn setup_terminal() -> io::Result<()> {
     terminal::enable_raw_mode()?;
     io::stdout()
@@ -107,9 +110,15 @@ fn setup_terminal() -> io::Result<()> {
         .queue(terminal::DisableLineWrap)?
         .queue(cursor::SavePosition)?
         .flush()?;
+    TUI_IN_RAW_MODE.store(true, AtomicOrdering::SeqCst);
     Ok(())
 }
 fn restore_terminal() {
+    let tui_in_raw_mode = TUI_IN_RAW_MODE.swap(false, AtomicOrdering::SeqCst);
+    if !tui_in_raw_mode {
+        return;
+    }
+
     let mut stdout = io::stdout();
     let _ = terminal::disable_raw_mode();
 
@@ -221,6 +230,7 @@ impl UIState<'_, '_, '_> {
                 }
                 KeyAction::Nop => (),
                 KeyAction::LaunchProgram(command) => {
+                    restore_terminal();
                     let exit_code = command.run().map_err(GenericError::from)?;
                     return Ok(Some(exit_code));
                 }
