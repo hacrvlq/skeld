@@ -34,7 +34,7 @@ pub fn run(parse_ctx: &mut ParseContext, global_config: GlobalConfig) -> Generic
                 buttons.partition(|button| parse_str_as_num(&button.keybind).is_some());
             buttons_numerical.sort_by_key(|button| parse_str_as_num(&button.keybind).unwrap());
             buttons_rest
-                .sort_by(|a, b| (a.keybind.len(), &a.keybind).cmp(&(b.keybind.len(), &a.keybind)));
+                .sort_by(|a, b| (a.keybind.len(), &a.keybind).cmp(&(b.keybind.len(), &b.keybind)));
             let buttons = [buttons_rest, buttons_numerical].concat();
 
             ProjectsSection {
