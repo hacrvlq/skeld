@@ -124,7 +124,7 @@ fn remove_old_logfiles(logdir: impl AsRef<Path>) {
                 .and_then(|mtime| mtime.elapsed().ok());
             let Some(elapsed_time) = elapsed_time else {
                 // Remove the file in case of an error.
-                return false;
+                return true;
             };
             elapsed_time > Duration::from_secs(60 * 60 * 24)
         })
