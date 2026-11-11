@@ -51,7 +51,7 @@ fn get_xdg_base_dir(env_var: &str, fallback: &str) -> ModResult<PathBuf> {
 pub fn get_xdg_data_dirs() -> ModResult<Vec<PathBuf>> {
     let env_var_val = match env::var_os("XDG_DATA_DIRS") {
         Some(env_var_val) if !env_var_val.is_empty() => env_var_val,
-        _ => return Ok(vec!["/usr/share/local".into(), "/usr/share".into()]),
+        _ => return Ok(vec!["/usr/local/share".into(), "/usr/share".into()]),
     };
 
     let paths = env_var_val
