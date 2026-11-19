@@ -403,7 +403,7 @@ fn get_bpf_program() -> BpfProgram {
     SeccompFilter::new(
         blacklisted_syscalls.into_iter().collect(),
         SeccompAction::Allow,
-        SeccompAction::Trap,
+        SeccompAction::Errno(libc::EPERM as u32),
         arch,
     )
     .unwrap()
