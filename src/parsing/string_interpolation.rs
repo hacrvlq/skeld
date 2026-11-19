@@ -188,6 +188,7 @@ impl VariableResolver for VariableResolverWithFile<'_> {
             Ok(file_var_value.to_owned())
         } else if let Some(fallback_value) = fallback_value {
             raw_resolve_placeholders(fallback_value, self)
+                .map_err(|err| err.shift(var_name.len() + 1))
         } else {
             Err(InternalError::UnresolvableFileVar)
         }
