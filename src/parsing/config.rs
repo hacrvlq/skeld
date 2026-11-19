@@ -271,7 +271,7 @@ fn parse_key_action(value: TomlValue) -> ModResult<tui::KeyAction> {
             &value,
             &[
                 parse_lib::TomlInnerValue::String(Default::default()),
-                parse_lib::TomlInnerValue::Array(Default::default()),
+                parse_lib::TomlInnerValue::Table(Default::default()),
             ],
         )
         .into())
@@ -286,7 +286,7 @@ fn parse_action_command(table: TomlTable) -> ModResult<Command> {
     });
     let mut detach = BoolOption::new("detach");
 
-    let relevant_manpage = "skeld-config(1)";
+    let relevant_manpage = "skeld-config(5)";
     parse_lib::parse_table!(
         table => [cmd, detach],
         manpage: relevant_manpage,

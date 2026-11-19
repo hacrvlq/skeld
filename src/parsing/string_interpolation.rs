@@ -317,7 +317,7 @@ fn make_unknown_variable_error(expr: &str, file_var_allowed: bool) -> Canonicali
         )],
         notes: vec![
             format!("supported variables are {valid_variables_str}"),
-            "(refer to section \"STRING INTERPOLATION\" of skeld-project-data(1) for all supported variables)".to_string(),
+            "(refer to section \"STRING INTERPOLATION\" of skeld-project-data(5) for all supported variables)".to_string(),
         ],
         ..CanonicalizationError::main_message("unknown variable expression")
     }

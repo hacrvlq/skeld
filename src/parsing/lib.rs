@@ -545,7 +545,7 @@ impl<V> ConfigOption for ArrayOption<V> {
         if !self.mergable
             && let Some((_, prev_loc, _)) = &self.value
         {
-            return Err(diagnostics::multiple_definitions(&key_loc, prev_loc, &self.name).into());
+            return Err(diagnostics::multiple_definitions(prev_loc, &key_loc, &self.name).into());
         }
         let (values, _, _) = self
             .value
