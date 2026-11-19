@@ -97,7 +97,7 @@ Refer to *skeld*(1) or *skeld-config*(5) on where these options are used.
 		In addition to standard string interpolation, *$(FILE)* can also be
 		used. If an initial file exists, *$(FILE)* is replaced with its path.
 		Otherwise, any argument containing *$(FILE)* is removed. Alternatively,
-		use *(FILE:*_FALLBACK_*)* to replace with _FALLBACK_ when no initial
+		use *$(FILE:*_FALLBACK_*)* to replace with _FALLBACK_ when no initial
 		file is provided.
 
 	- *detach*: Whether to detach the program from the controlling terminal.
