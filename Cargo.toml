@@ -4,7 +4,7 @@ version = "0.6.0-dev"
 edition = "2024"
 rust-version = "1.95"
 
-authors = ["hacrvlq <hacrvlq@proton.me"]
+authors = ["hacrvlq <hacrvlq@proton.me>"]
 description = "a TUI tool for opening projects inside a restricted sandbox"
 keywords = ["sandboxing", "project-launcher", "tui"]
 categories = ["command-line-utilities", "security"]
