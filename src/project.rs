@@ -20,7 +20,11 @@ impl ProjectFileData {
         ctx: &mut ParseContext,
     ) -> crate::GenericResult<ExitCode> {
         let project_data = ctx.parse_project_file(self.project_data_file, initial_data)?;
+
+        let timer = crate::time_tracking::OpenProjectGuard::start(&self.name);
         let exit_code = project_data.open()?;
+        drop(timer);
+
         Ok(exit_code)
     }
 }

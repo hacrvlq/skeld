@@ -7,6 +7,7 @@ mod error;
 mod parsing;
 mod project;
 mod sandbox;
+mod time_tracking;
 mod ui_subcommand;
 #[path = "utils/vec_ext.rs"]
 mod vec_ext;
