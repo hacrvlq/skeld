@@ -12,6 +12,7 @@ use crate::{
 pub struct UiConfig {
     pub banner: String,
     pub project_button_width: u32,
+    pub display_project_time: bool,
     pub colorscheme: tui::Colorscheme,
     pub keybinds: Vec<tui::Keybind>,
 }
@@ -39,6 +40,10 @@ pub fn run(
                     first_unused_num.to_string()
                 }),
                 project_name: project.name.clone(),
+                project_time: ui_config
+                    .display_project_time
+                    .then(|| crate::time_tracking::get_time_of_project(&project.name))
+                    .flatten(),
                 project,
             });
 

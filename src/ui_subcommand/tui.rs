@@ -3,7 +3,7 @@ use std::{
     panic,
     process::ExitCode,
     sync::atomic::{AtomicBool, Ordering as AtomicOrdering},
-    time,
+    time::{self, Duration},
 };
 
 use crossterm::{
@@ -45,6 +45,7 @@ pub struct Colorscheme {
     pub heading: Color,
     pub keybind: Color,
     pub project_name: Color,
+    pub project_time: Color,
     pub background: Color,
 }
 
@@ -65,6 +66,7 @@ pub(super) struct ProjectsSection {
 pub(super) struct ProjectButton {
     pub(super) keybind: String,
     pub(super) project_name: String,
+    pub(super) project_time: Option<Duration>,
     pub(super) project: ProjectFileData,
 }
 
@@ -354,6 +356,7 @@ mod renderer {
         io::{self, Write as _},
         iter,
         ops::Range,
+        time::Duration,
     };
 
     use crossterm::{
@@ -410,6 +413,7 @@ mod renderer {
                 let button_str = render_project_button(
                     &button.keybind,
                     &button.project_name,
+                    button.project_time,
                     trimmed_button_width,
                     max_keybind_width,
                     button_idx == state.selected_button,
@@ -435,6 +439,7 @@ mod renderer {
     fn render_project_button(
         keybind: &str,
         project_name: &str,
+        project_time: Option<Duration>,
         total_width: u32,
         keybind_width: u32,
         selected: bool,
@@ -498,6 +503,7 @@ mod renderer {
             " ".repeat(right_keybind_padding.max(0) as usize),
         );
 
+        let project_time = project_time.map(format_project_time);
         assert!(
             project_name
                 .chars()
@@ -506,13 +512,24 @@ mod renderer {
         let left_name_padding = name_box_width.saturating_sub(project_name.len() as u32) / 2;
         let right_name_padding =
             name_box_width as i64 - project_name.len() as i64 - left_name_padding as i64;
-        let name_box = format!(
-            "{}{}{}",
-            " ".repeat(left_name_padding as usize),
-            project_name[..project_name.len() - (-right_name_padding).max(0) as usize]
-                .with(colorscheme.project_name),
-            " ".repeat(right_name_padding.max(0) as usize),
-        );
+        let name_box = match project_time {
+            Some(rendered_time) if rendered_time.len() as i64 + 1 < right_name_padding => format!(
+                "{}{}{}{}{}",
+                " ".repeat(left_name_padding as usize),
+                project_name[..project_name.len() - (-right_name_padding).max(0) as usize]
+                    .with(colorscheme.project_name),
+                " ".repeat(right_name_padding as usize - rendered_time.len() - 1),
+                rendered_time.with(colorscheme.project_time),
+                " ",
+            ),
+            _ => format!(
+                "{}{}{}",
+                " ".repeat(left_name_padding as usize),
+                project_name[..project_name.len() - (-right_name_padding).max(0) as usize]
+                    .with(colorscheme.project_name),
+                " ".repeat(right_name_padding.max(0) as usize),
+            ),
+        };
 
         result.push_str(&format!(
             "{}{keybind_box}{}{name_box}{}\n",
@@ -532,6 +549,20 @@ mod renderer {
         result.push_str(&bottom_border.with(colorscheme.normal).to_string());
 
         result
+    }
+    fn format_project_time(duration: Duration) -> String {
+        let mins = duration.as_secs() / 60;
+        if mins <= 30 {
+            return format!("{mins}min");
+        }
+
+        let hours = mins / 60;
+        let remaining_mins = mins % 60;
+        if hours <= 9 {
+            format!("{hours}:{remaining_mins:02}h")
+        } else {
+            format!("{hours}h")
+        }
     }
     const BOX_DRAWING_CHARS: BoxDrawingChars = BoxDrawingChars {
         vertical: '│',

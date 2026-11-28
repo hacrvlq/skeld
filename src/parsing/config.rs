@@ -35,6 +35,7 @@ const DEFAULT_COLORSCHEME: tui::Colorscheme = tui::Colorscheme {
     heading: tui::Color::Reset,
     keybind: tui::Color::Reset,
     project_name: tui::Color::Reset,
+    project_time: tui::Color::Reset,
     background: tui::Color::Reset,
 };
 pub fn default_config() -> GlobalConfig {
@@ -43,6 +44,7 @@ pub fn default_config() -> GlobalConfig {
         ui: UiConfig {
             banner: DEFAULT_BANNER.to_string(),
             project_button_width: 40,
+            display_project_time: true,
             colorscheme: DEFAULT_COLORSCHEME,
             keybinds: vec![
                 Keybind {
@@ -88,6 +90,7 @@ pub fn parse_config_file(
     let mut colorscheme = ColorschemeOption::new();
     let mut banner = StringOption::new("banner");
     let mut project_button_width = IntegerOption::new("project-button-width", 0..=u16::MAX as i64);
+    let mut display_project_time = BoolOption::new("display-project-time");
     let mut keybinds = ArrayOption::new("keybinds", true, parse_keybind);
     let mut disable_default_keybinds = BoolOption::new("disable-default-keybinds");
     parse_lib::parse_table!(
@@ -96,6 +99,7 @@ pub fn parse_config_file(
             colorscheme,
             banner,
             project_button_width,
+            display_project_time,
             keybinds,
             disable_default_keybinds,
         ],
@@ -112,6 +116,9 @@ pub fn parse_config_file(
     }
     if let Some(button_width) = project_button_width.get_value()? {
         config.ui.project_button_width = button_width.try_into().unwrap();
+    }
+    if let Some(display_project_time) = display_project_time.get_value()? {
+        config.ui.display_project_time = display_project_time;
     }
     if disable_default_keybinds.get_value()? == Some(true) {
         config.ui.keybinds.clear();
@@ -341,9 +348,10 @@ fn parse_colorscheme(value: TomlValue) -> ModResult<tui::Colorscheme> {
     let mut heading = create_color_option("heading");
     let mut keybind = create_color_option("keybind");
     let mut project_name = create_color_option("project-name");
+    let mut project_time = create_color_option("project-time");
     let mut background = create_color_option("background");
     parse_lib::parse_table!(
-        table => [normal, banner, heading, keybind, project_name, background],
+        table => [normal, banner, heading, keybind, project_name, project_time, background],
         manpage: "skeld-config(5)",
     )?;
 
@@ -360,6 +368,7 @@ fn parse_colorscheme(value: TomlValue) -> ModResult<tui::Colorscheme> {
     handle_color_option!(heading);
     handle_color_option!(keybind);
     handle_color_option!(project_name);
+    handle_color_option!(project_time);
     handle_color_option!(background);
 
     Ok(resulting_colorscheme)

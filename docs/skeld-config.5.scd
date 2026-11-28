@@ -31,6 +31,7 @@ supported:
 	- *heading*
 	- *keybind*
 	- *project-name*
+	- *project-time*
 	- *background*
 
 	Colors can be defined as either:
@@ -44,6 +45,13 @@ supported:
 	Width of the project buttons in the TUI.
 
 	Default: 40
+
+*display-project-time*
+	Boolean.
+
+	Whether the TUI should show the time spent on each project.
+
+	Default: true
 
 *disable-default-keybinds*
 	Boolean.
