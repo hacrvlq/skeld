@@ -39,7 +39,7 @@ Projects are defined by a TOML file located in one of the following locations:
 - _$XDG_CONFIG_HOME/skeld/projects/_ (fallback _~/.config/skeld/projects/_)
 - _$XDG_DATA_HOME/skeld/projects/_ (fallback _~/.local/share/skeld/projects/_)
 - _$XDG_DATA_DIRS[0]/skeld/projects/_, _$XDG_DATA_DIRS[1]/skeld/projects/_, ...++
-(fallback _/usr/share/skeld/projects/_ and _/usr/share/local/skeld/projects/_)
+(fallback _/usr/share/skeld/projects/_ and _/usr/local/share/skeld/projects/_)
 
 Each project file must be a valid TOML file with the ".toml" extension. The
 following fields are supported:

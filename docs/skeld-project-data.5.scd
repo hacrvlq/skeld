@@ -84,7 +84,7 @@ Refer to *skeld*(1) or *skeld-config*(5) on where these options are used.
 	- _$XDG_CONFIG_HOME/skeld/include/_ (fallback _~/.config/skeld/include/_)
 	- _$XDG_DATA_HOME/skeld/include/_ (fallback _~/.local/share/skeld/include/_)
 	- _$XDG_DATA_DIRS[0]/skeld/include/_, _$XDG_DATA_DIRS[1]/skeld/include/_, ...++
-(fallback _/usr/share/skeld/include/_ and _/usr/share/local/skeld/include/_)
+(fallback _/usr/share/skeld/include/_ and _/usr/local/share/skeld/include/_)
 
 *editor*
 	Table.

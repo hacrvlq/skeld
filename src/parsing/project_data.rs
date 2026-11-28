@@ -222,7 +222,7 @@ impl RawProjectData {
             if env::var_os("XDG_DATA_DIRS").is_some() {
                 data_dirs.extend_from_slice(&["$XDG_DATA_DIRS[0]", "$XDG_DATA_DIRS[1]"]);
             } else {
-                data_dirs.extend_from_slice(&["/usr/share", "/usr/share/local"]);
+                data_dirs.extend_from_slice(&["/usr/share", "/usr/local/share"]);
             }
 
             let mut include_file_locations = data_dirs

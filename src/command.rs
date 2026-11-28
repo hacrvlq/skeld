@@ -9,6 +9,7 @@ use std::{
 };
 
 use nix::{
+    fcntl,
     sys::wait::{self, WaitStatus},
     unistd,
 };
@@ -91,7 +92,14 @@ pub fn detach_from_tty() -> Result<(), String> {
         ),
         logfile_path.display()
     );
-    unistd::close(0).unwrap();
+    let dev_null_rdonly = fcntl::open(
+        "/dev/null",
+        fcntl::OFlag::O_RDONLY,
+        nix::sys::stat::Mode::empty(),
+    )
+    .unwrap();
+    unistd::dup2_stdin(&dev_null_rdonly).unwrap();
+    unistd::close(dev_null_rdonly).unwrap();
     unistd::dup2_stdout(&logfile).unwrap();
     unistd::dup2_stderr(&logfile).unwrap();
     // Leak the file descriptor.
