@@ -146,32 +146,32 @@ fn parse_key_sequence(value: TomlValue) -> ModResult<tui::KeySequence> {
     let str = value.as_str()?;
     let mut keys = Vec::new();
 
-    let mut unprocssed_str = str;
-    while let Some(opening_bracket) = unprocssed_str.find('<') {
+    let mut unprocessed_str = str;
+    while let Some(opening_bracket) = unprocessed_str.find('<') {
         keys.extend(
-            unprocssed_str[..opening_bracket]
+            unprocessed_str[..opening_bracket]
                 .chars()
                 .map(|ch| (tui::KeyCode::Char(ch), tui::KeyModifiers::NONE)),
         );
-        unprocssed_str = &unprocssed_str[opening_bracket..];
+        unprocessed_str = &unprocessed_str[opening_bracket..];
 
-        let Some(closing_bracket) = unprocssed_str.find('>') else {
+        let Some(closing_bracket) = unprocessed_str.find('>') else {
             break;
         };
-        let inner_str = &unprocssed_str[1..closing_bracket];
+        let inner_str = &unprocessed_str[1..closing_bracket];
 
         if let Some(key) = parse_key_combination(inner_str) {
             keys.push(key);
-            unprocssed_str = &unprocssed_str[closing_bracket + 1..];
+            unprocessed_str = &unprocessed_str[closing_bracket + 1..];
         } else {
             // Interpret the '<' as a char if it is not part of a valid key combination.
             keys.push((tui::KeyCode::Char('<'), tui::KeyModifiers::NONE));
-            unprocssed_str = &unprocssed_str[1..];
+            unprocessed_str = &unprocessed_str[1..];
         }
     }
 
     keys.extend(
-        unprocssed_str
+        unprocessed_str
             .chars()
             .map(|ch| (tui::KeyCode::Char(ch), tui::KeyModifiers::NONE)),
     );
