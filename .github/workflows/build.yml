@@ -39,7 +39,7 @@ jobs:
           mv skeld-config.5 $OUT_DIR/share/man/man5
           mv skeld-project-data.5 $OUT_DIR/share/man/man5
 
-          tar czf $OUT_DIR.tar.gz $OUT_DIR
+          tar --owner=0 --group=0 -czf $OUT_DIR.tar.gz $OUT_DIR
           echo "package_file=$OUT_DIR.tar.gz" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v7
         with:
