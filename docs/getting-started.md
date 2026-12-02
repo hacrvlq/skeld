@@ -11,6 +11,7 @@ normal = "#DCD7BA"
 banner = "#E6C384"
 heading = "#C0A36E"
 project-name = "#727169"
+project-time = "#727169"
 keybind = "#6A9589"
 background = "#1F1F28"
 
