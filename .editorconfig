@@ -10,3 +10,6 @@ indent_size = 4
 
 [*.scd]
 indent_style = tab
+
+[*.yml]
+indent_style = space
